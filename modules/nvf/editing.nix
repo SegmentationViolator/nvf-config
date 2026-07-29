@@ -19,6 +19,12 @@ _: {
                     package = pkgs.vimPlugins.blink-pairs;
                     setupModule = "blink.pairs";
                 };
+
+                "diagram.nvim" = {
+                    package = pkgs.vimPlugins.diagram-nvim;
+                    setupModule = "diagram.nvim";
+                    ft = "markdown";
+                };
             };
 
             utility.multicursors.enable = true;
