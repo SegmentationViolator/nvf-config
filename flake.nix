@@ -8,11 +8,7 @@
 
         nvf = {
             url = "github:notashelf/nvf";
-            inputs = {
-                flake-parts.follows = "flake-parts";
-                nixpkgs.follows = "nixpkgs";
-                systems.follows = "systems";
-            };
+            inputs.nixpkgs.follows = "nixpkgs";
         };
 
         systems.url = "github:nix-systems/default";
