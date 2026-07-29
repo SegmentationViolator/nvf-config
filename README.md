@@ -13,8 +13,11 @@ add the following to your flake inputs,
     };
 ```
 
-add the following to your systemPackages (for a system-wide installation),
+then somewhere in your configuration
 
 ```nix
-    nvf-config.packages.${pkgs.stdenv.hostPlatform.system}.neovim
+    programs.neovim = {
+        enable = true;
+        package = inputs.nvf-config.packages.${system}.default;
+    };
 ```
