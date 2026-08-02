@@ -1,7 +1,7 @@
 _: {
     flake.modules.nvf.default = _: {
         config.vim = {
-            presence.neocord.enable = true;
+            presence.cord-nvim.enable = true;
             ui.fastaction.enable = true;
 
             terminal.toggleterm = {

@@ -20,8 +20,6 @@ _: {
                     setupModule = "blink.pairs";
                 };
             };
-
-            utility.multicursors.enable = true;
         };
     };
 }
