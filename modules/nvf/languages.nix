@@ -8,16 +8,14 @@ _: {
 
                 assembly.enable = true;
                 clang.enable = true;
+                csharp.enable = true;
                 css.enable = true;
                 html.enable = true;
-                java.enable = true;
 
                 json = {
                     enable = true;
                     lsp.enable = false;
                 };
-
-                kotlin.enable = true;
 
                 markdown = {
                     enable = true;
