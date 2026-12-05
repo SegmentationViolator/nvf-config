@@ -7,8 +7,16 @@ _: {
                 enableTreesitter = true;
 
                 assembly.enable = true;
+
                 clang.enable = true;
-                csharp.enable = true;
+
+                csharp = {
+                    enable = true;
+                    format.type = [ "csharpier" ];
+                    lsp.servers = [ "roslyn-ls" ];
+                    extensions.roslyn-nvim.enable = true;
+                };
+
                 css.enable = true;
                 html.enable = true;
 
@@ -30,12 +38,14 @@ _: {
 
                 python = {
                     enable = true;
-                    format.type = [ "isort" "ruff" ];
+                    format.type = [ "ruff" "ruff-fix" ];
+                    lsp.servers = [ "basedpyright" "ruff" ];
                 };
 
                 rust = {
                     enable = true;
                     extensions.crates-nvim.enable = true;
+                    extensions.ferris-nvim.enable = true;
                 };
 
                 typescript.enable = true;

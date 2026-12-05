@@ -3,13 +3,11 @@ _: {
         config.vim = {
             filetree.nvimTree = {
                 enable = true;
-                mappings.toggle = " tt";
+                mappings.toggle = "<leader>tt";
 
                 setupOpts = {
-                    actions.open_file.resize_window = true;
                     diagnostics.enable = true;
                     disable_netrw = true;
-                    git.enable = true;
                     hijack_cursor = true;
                 };
             };

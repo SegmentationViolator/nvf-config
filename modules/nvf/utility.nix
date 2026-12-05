@@ -18,7 +18,7 @@ _: {
                 };
             };
 
-            utility.direnv.enable = true;
+            utility.multicursors.enable = true;
         };
     };
 }

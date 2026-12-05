@@ -4,7 +4,7 @@
     inputs = {
         flake-parts.url = "github:hercules-ci/flake-parts";
         import-tree.url = "github:vic/import-tree";
-        nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
+        nixpkgs.url = "github:NixOS/nixpkgs";
 
         nvf = {
             url = "github:notashelf/nvf";

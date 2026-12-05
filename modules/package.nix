@@ -4,7 +4,7 @@
             inherit pkgs;
             modules = [ self.modules.nvf.default ];
         }).neovim.overrideAttrs (_: {
-            meta = pkgs.neovim-unwrapped.meta;
+            meta = pkgs.neovim.meta;
         });
     };
 }

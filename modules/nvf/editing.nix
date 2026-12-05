@@ -6,8 +6,6 @@ _: {
                 providers.wl-copy.enable = true;
             };
 
-            comments.comment-nvim.enable = true;
-
             lazy.plugins = {
                 "autolist.nvim" = {
                     package = pkgs.vimPlugins.autolist-nvim;
