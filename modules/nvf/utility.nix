@@ -1,5 +1,5 @@
 _: {
-    flake.modules.nvf.default = _: {
+    flake.modules.nvf.default = { lib, pkgs, ... }: {
         config.vim.utility = {
             images.image-nvim = {
                 enable = true;
@@ -18,7 +18,11 @@ _: {
             };
 
             multicursors.enable = true;
-            vim-wakatime.enable = true;
+
+            vim-wakatime = {
+                enable = true;
+                setupOpts.cli_path = lib.getExe pkgs.wakatime-cli;
+            };
         };
     };
 }
