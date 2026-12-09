@@ -13,6 +13,12 @@ _: {
             };
 
             lineNumberMode = "number";
+
+            theme = {
+                enable = true;
+                name = "tokyonight";
+                style = "night";
+            };
         };
     };
 }

@@ -1,24 +1,24 @@
 _: {
     flake.modules.nvf.default = _: {
-        config.vim = {
-            presence.cord-nvim = {
+        config.vim.utility = {
+            images.image-nvim = {
                 enable = true;
                 setupOpts = {
-                    advanced.discord.reconnect.enabled = true;
+                    backend = "kitty";
+                    processor = "magick_rock";
                 };
             };
 
-            ui.fastaction.enable = true;
-
-            terminal.toggleterm = {
+            leetcode-nvim = {
                 enable = true;
                 setupOpts = {
-                    direction = "float";
-                    size = 10;
+                    image_support = true;
+                    lang = "rust";
                 };
             };
 
-            utility.multicursors.enable = true;
+            multicursors.enable = true;
+            vim-wakatime.enable = true;
         };
     };
 }
