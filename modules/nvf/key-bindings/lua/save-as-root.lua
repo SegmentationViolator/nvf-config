@@ -1,82 +1,97 @@
--- this code was taken as is from https://ww2.coastal.edu/mmurphy2/materials/alpine/neovim/#saving-as-root
+-- original code: https://ww2.coastal.edu/mmurphy2/materials/alpine/neovim/#saving-as-root
+-- modified to support run0
 
 local function save_as_root(opts)
-    local tool = nil
+    local tool
 
-    -- On Alpine Linux, we use doas. However, make this code work on any Linux
-    -- distribution by also supporing sudo. Figure out which one we have,
-    -- favoring doas if both are installed.
-    if vim.system({'which', 'doas'}):wait().code == 0 then
+    if vim.fn.executable('run0') == 1 then
+        tool = 'run0'
+    elseif vim.fn.executable('doas') == 1 then
         tool = 'doas'
-    elseif vim.system({'which', 'sudo'}):wait().code == 0 then
+    elseif vim.fn.executable('sudo') == 1 then
         tool = 'sudo'
-    end
-
-    -- If neither doas nor sudo are available, return since we can't do anything
-    if not tool then
-        print('Error: neither doas nor sudo is available')
+    else
+        vim.notify(
+            'Neither run0, doas nor sudo is available',
+            vim.log.levels.ERROR
+        )
         return
     end
 
-    local output = ''
+    local filename = opts.args ~= ''
+        and vim.fn.fnamemodify(opts.args, ':p')
+        or vim.api.nvim_buf_get_name(0)
 
-    -- We now define a function inside a function (an example of a closure) that lets
-    -- us detect if doas/sudo asks for a password. If it asks, we ask the user to
-    -- enter their password using vim.fn.inputsecret in order to obscure it. We then
-    -- send that password over to doas/sudo to authenticate.
-    local function handle_stdout(channel_id, data, name)
-        if #data > 0 then
-            if data[1]:find('password') then
-                local password = vim.fn.inputsecret('(' .. tool .. ') password: ')
-                vim.fn.chansend(channel_id, { password, '' })
-            else
-                output = output .. data[1]:gsub('\r', '\n')
+    if filename == '' then
+        vim.notify('No filename specified', vim.log.levels.ERROR)
+        return
+    end
+
+    local temp_file = vim.fn.tempname()
+    vim.cmd.write(vim.fn.fnameescape(temp_file))
+
+    local output = ''
+    local success = false
+
+    if tool == 'run0' then
+        local result = vim.system({
+            'run0',
+            '--pipe',
+            'dd',
+            'if=' .. temp_file,
+            'of=' .. filename,
+        }, { text = true }):wait()
+
+        success = result.code == 0
+        output = result.stderr or ''
+    else
+        local function handle_stdout(channel_id, data)
+            for _, line in ipairs(data) do
+                if line:lower():find('password') then
+                    local password = vim.fn.inputsecret(
+                        '(' .. tool .. ') password: '
+                    )
+
+                    vim.fn.chansend(channel_id, { password, '' })
+                else
+                    output = output .. line .. '\n'
+                end
             end
+        end
+
+        local channel_id = vim.fn.jobstart({
+            tool,
+            'dd',
+            'if=' .. temp_file,
+            'of=' .. filename,
+        }, {
+            on_stdout = handle_stdout,
+            pty = true,
+        })
+
+        if channel_id > 0 then
+            success = vim.fn.jobwait({ channel_id })[1] == 0
+        else
+            output = 'Failed to start ' .. tool
         end
     end
 
-    -- Create a temporary file by getting a temporary filename and writing the contents
-    -- of our buffer to it.
-    local temp_file = vim.fn.tempname()
-    vim.cmd.write(temp_file)
+    vim.fn.delete(temp_file)
 
-    -- Although we might not use it often, :w supports "save as" functionality by letting
-    -- us specify an alternate filename as an argument. We can support the same thing
-    -- for :W by picking up the argument.
-    local ebang = true
-    local filename = vim.api.nvim_buf_get_name(0)
-    if opts.args ~= '' then
-        ebang = false
-        filename = opts.args
-    end
-
-    -- Both doas and sudo expect to be running directly in a terminal emulator
-    -- (either an actual tty or a pseudoterminal [pty]). Neither command is
-    -- happy with basic input redirection, so we have to use the following
-    -- construct. What we're doing is using doas/sudo to copy our temporary file
-    -- to our original file. We could use the cp command here, but to avoid the
-    -- risk of shell differences, we use dd instead.
-    local channel_id = vim.fn.jobstart({tool, 'dd', 'if=' .. temp_file, 'of=' .. filename}, {
-        on_stdout = handle_stdout,
-        pty = true,
-    })
-
-    if vim.fn.jobwait({channel_id})[1] == 0 then
-        -- Success: reload the buffer and clear the modified flag, unless we saved using an
-        -- alternate filename
-        if ebang then
-            vim.cmd('e!')
+    if success then
+        if opts.args == '' then
+            vim.cmd('edit!')
         end
 
         vim.cmd('redraw')
-        vim.print('Written (as root): ' .. filename)
+        vim.notify('Written (as root): ' .. filename)
     else
-        -- Something went wrong, so display the error message in the status line
-        vim.print(output)
+        vim.notify(output, vim.log.levels.ERROR)
     end
-
-    -- Clean up the temporary file
-    vim.fn.delete(temp_file)
 end
 
-vim.api.nvim_create_user_command('W', save_as_root, {desc = 'Save file as root', nargs = '?'})
+vim.api.nvim_create_user_command('W', save_as_root, {
+    desc = 'Save file as root',
+    nargs = '?',
+    complete = 'file',
+})
