@@ -17,7 +17,6 @@ _: {
                 };
             };
 
-            multicursors.enable = true;
             vim-wakatime.enable = true;
         };
     };
